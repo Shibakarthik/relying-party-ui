@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import relyingPartyService from "./services/relyingPartyService";
 
 function Callback() {
   useEffect(() => {
@@ -12,31 +13,14 @@ function Callback() {
 
     async function fetchUserInfo() {
       try {
-        console.log("Fetching user data from Virt...");
-
-        // Payload using environment variables
-        const payload = {
+        const data = await relyingPartyService.post_fetchUserInfo(
           code,
-          client_id: import.meta.env.VITE_CLIENT_ID,
-          redirect_uri: import.meta.env.VITE_REDIRECT_URI,
-          grant_type: import.meta.env.VITE_GRANT_TYPE
-        };
+          import.meta.env.VITE_CLIENT_ID,
+          import.meta.env.VITE_REDIRECT_URI,
+          import.meta.env.VITE_GRANT_TYPE
+        );
 
-        // Call Virt service endpoint
-        const res = await fetch(`${import.meta.env.VITE_RP_SERVICE}/fetchUserInfo`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) {
-          console.error("Failed to fetch user info:", res.status, res.statusText);
-          return;
-        }
-
-        const data = await res.json();
         console.log("UserInfo =>", data);
-
       } catch (err) {
         console.error("Error fetching user info:", err);
       }
